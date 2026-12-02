@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sana Bir Buket Şakayık</title>
+  <style>
+    :root {
+      --bg-dark-1: #09060e;
+      --bg-dark-2: #1b0e24;
+      --stem-1: #23573c;
+      --stem-2: #4aa372;
+      --petal-deep: #c43566;
+      --petal-mid: #f06a97;
+      --petal-soft: #ffb5cf;
+      --petal-cream: #fff1f6;
+      --pollen: #ffd166;
+      --wrap-light: rgba(255, 244, 236, 0.22);
+      --wrap-dark: rgba(226, 194, 178, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, var(--bg-dark-2) 0%, var(--bg-dark-1) 76%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #fff5f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ambient-lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(240, 106, 151, 0.18), transparent 46%),
+        radial-gradient(circle at 22% 25%, rgba(255, 209, 102, 0.06), transparent 36%),
+        radial-gradient(circle at 78% 72%, rgba(74, 163, 114, 0.08), transparent 40%);
+    }
+
+    .page {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 20px;
+    }
+
+    .header {
+      text-align: center;
+      z-index: 20;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    body.not-loaded .header {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .header h1 {
+      font-size: clamp(1.32rem, 5vw, 1.8rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffe8f0;
+      text-shadow: 0 4px 22px rgba(240, 106, 151, 0.35);
+    }
+
+    .header p {
+      margin-top: 4px;
+      font-size: clamp(0.84rem, 3.4vw, 0.94rem);
+      color: rgba(255, 224, 235, 0.72);
+    }
+
+    /* Buket Sahnesi */
+    .bouquet-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bouquet {
+      position: relative;
+      width: 340px;
+      height: 410px;
+      max-width: 94vw;
+      max-height: 63dvh;
+      transform-origin: bottom center;
+      animation: bouquetSway 5.2s ease-in-out infinite;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    body.not-loaded .bouquet {
+      opacity: 0;
+      transform: scale(0.9) translateY(18px);
+    }
+
+    /* Saplar */
+    .stems {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stem {
+      position: absolute;
+      bottom: 86px;
+      left: 50%;
+      width: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #183d2a, var(--stem-1), var(--stem-2));
+      transform-origin: bottom center;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s, opacity 0.7s ease 0.2s;
+    }
+
+    body.not-loaded .stem {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+
+    .stem--1 { height: 225px; margin-left: -76px; transform: rotate(-16deg); }
+    .stem--2 { height: 225px; margin-left: 70px;  transform: rotate(16deg); }
+    .stem--3 { height: 265px; margin-left: -3px;  transform: rotate(0deg); }
+    .stem--4 { height: 185px; margin-left: -52px; transform: rotate(-11deg); }
+    .stem--5 { height: 185px; margin-left: 46px;  transform: rotate(11deg); }
+    .stem--6 { height: 205px; margin-left: -3px;  transform: rotate(1deg); }
+
+    /* Yapraklar */
+    .leaf {
+      position: absolute;
+      width: 54px;
+      height: 22px;
+      background: linear-gradient(135deg, var(--stem-2), #1f4d35);
+      border-radius: 100% 0 100% 0;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      z-index: 3;
+      pointer-events: none;
+      transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s, opacity 0.7s ease 0.45s;
+    }
+
+    .leaf--l1 { left: 44px;  top: 206px; transform: rotate(-38deg); }
+    .leaf--r1 { right: 44px; top: 206px; transform: rotate(38deg) scaleX(-1); }
+    .leaf--l2 { left: 76px;  top: 244px; transform: rotate(-24deg) scale(0.85); }
+    .leaf--r2 { right: 76px; top: 244px; transform: rotate(24deg) scale(0.85) scaleX(-1); }
+
+    body.not-loaded .leaf--l1,
+    body.not-loaded .leaf--l2 {
+      opacity: 0;
+      transform: scale(0.1);
+    }
+
+    body.not-loaded .leaf--r1,
+    body.not-loaded .leaf--r2 {
+      opacity: 0;
+      transform: scaleX(-1) scale(0.1);
+    }
+
+    /* Buket Kâğıdı ve Kurdele */
+    .wrap-back {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      width: 176px;
+      height: 158px;
+      margin-left: -88px;
+      background: linear-gradient(180deg, rgba(196, 156, 136, 0.24), rgba(132, 96, 80, 0.16));
+      clip-path: polygon(0% 12%, 100% 12%, 78% 100%, 22% 100%);
+      z-index: 1;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.8s ease 0.1s;
+    }
+
+    .wrap-front {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      width: 186px;
+      height: 152px;
+      margin-left: -93px;
+      background: linear-gradient(155deg, var(--wrap-light), var(--wrap-dark));
+      border-top: 1px solid rgba(255, 240, 232, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      clip-path: polygon(4% 18%, 50% 42%, 96% 18%, 76% 100%, 24% 100%);
+      z-index: 12;
+      pointer-events: none;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.8s ease 0.25s;
+    }
+
+    .ribbon {
+      position: absolute;
+      bottom: 78px;
+      left: 50%;
+      width: 58px;
+      height: 36px;
+      margin-left: -29px;
+      z-index: 13;
+      pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.25s, opacity 0.6s ease 1.25s;
+    }
+
+    .ribbon::before,
+    .ribbon::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 24px;
+      height: 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7aa6, #c93465);
+      box-shadow: 0 4px 12px rgba(201, 52, 101, 0.45);
+    }
+
+    .ribbon::before { left: 3px; transform: rotate(-16deg); }
+    .ribbon::after  { right: 3px; transform: rotate(16deg); }
+
+    .ribbon__knot {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 11px;
+      height: 14px;
+      margin-left: -5.5px;
+      border-radius: 4px;
+      background: #ffa3c2;
+      z-index: 2;
+    }
+
+    .ribbon__tail-l,
+    .ribbon__tail-r {
+      position: absolute;
+      top: 14px;
+      width: 8px;
+      height: 22px;
+      background: linear-gradient(to bottom, #e04c7d, #9e2249);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .ribbon__tail-l { left: 21px; transform: rotate(16deg); }
+    .ribbon__tail-r { right: 21px; transform: rotate(-16deg); }
+
+    body.not-loaded .wrap-back,
+    body.not-loaded .wrap-front,
+    body.not-loaded .ribbon {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+
+    /* 6 Şakayık Çiçeği */
+    .peony {
+      position: absolute;
+      width: 122px;
+      height: 122px;
+      margin-left: -61px;
+      margin-top: -61px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    }
+
+    .peony:hover,
+    .peony.active {
+      filter: drop-shadow(0 0 16px rgba(255, 138, 178, 0.65));
+      z-index: 10;
+    }
+
+    .peony.pop {
+      transform: scale(1.13) !important;
+    }
+
+    /* 6 Çiçeğin Buket İçindeki Konumları */
+    .peony--1 { left: 82px;  top: 152px; z-index: 5; }
+    .peony--2 { left: 258px; top: 152px; z-index: 5; }
+    .peony--3 { left: 170px; top: 104px; z-index: 7; transform: scale(1.08); }
+    .peony--4 { left: 118px; top: 208px; z-index: 8; transform: scale(0.95); }
+    .peony--5 { left: 222px; top: 208px; z-index: 8; transform: scale(0.95); }
+    .peony--6 { left: 170px; top: 176px; z-index: 9; }
+
+    .peony__halo {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 106, 151, 0.28), transparent 72%);
+      pointer-events: none;
+      animation: haloBreath 3.6s ease-in-out infinite;
+    }
+
+    .petal {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: 50% 100%;
+      border-radius: 68% 68% 42% 42% / 85% 85% 24% 24%;
+      pointer-events: none;
+      transition: transform 0.95s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.75s ease;
+    }
+
+    .petal--outer {
+      width: 44px;
+      height: 52px;
+      margin-left: -22px;
+      background: linear-gradient(to top, var(--petal-deep), var(--petal-mid) 62%, var(--petal-soft));
+      box-shadow: inset 0 -6px 10px rgba(125, 20, 58, 0.3);
+      z-index: 1;
+    }
+
+    .petal--mid {
+      width: 35px;
+      height: 42px;
+      margin-left: -17.5px;
+      background: linear-gradient(to top, var(--petal-mid), var(--petal-soft) 65%, var(--petal-cream));
+      box-shadow: inset 0 -5px 8px rgba(162, 34, 78, 0.2);
+      z-index: 2;
+    }
+
+    .petal--inner {
+      width: 25px;
+      height: 30px;
+      margin-left: -12.5px;
+      background: linear-gradient(to top, var(--petal-soft), var(--petal-cream));
+      z-index: 3;
+    }
+
+    /* Dış Katman (6 yaprak) */
+    .p-o1 { transform: rotate(0deg)   translateY(-6px); transition-delay: 0.55s; }
+    .p-o2 { transform: rotate(60deg)  translateY(-6px); transition-delay: 0.60s; }
+    .p-o3 { transform: rotate(120deg) translateY(-6px); transition-delay: 0.65s; }
+    .p-o4 { transform: rotate(180deg) translateY(-6px); transition-delay: 0.70s; }
+    .p-o5 { transform: rotate(240deg) translateY(-6px); transition-delay: 0.75s; }
+    .p-o6 { transform: rotate(300deg) translateY(-6px); transition-delay: 0.80s; }
+
+    /* Orta Katman (6 yaprak) */
+    .p-m1 { transform: rotate(30deg)  translateY(-4px); transition-delay: 0.75s; }
+    .p-m2 { transform: rotate(90deg)  translateY(-4px); transition-delay: 0.80s; }
+    .p-m3 { transform: rotate(150deg) translateY(-4px); transition-delay: 0.85s; }
+    .p-m4 { transform: rotate(210deg) translateY(-4px); transition-delay: 0.90s; }
+    .p-m5 { transform: rotate(270deg) translateY(-4px); transition-delay: 0.95s; }
+    .p-m6 { transform: rotate(330deg) translateY(-4px); transition-delay: 1.00s; }
+
+    /* İç Katman (5 yaprak) */
+    .p-i1 { transform: rotate(15deg)  translateY(-2px); transition-delay: 0.95s; }
+    .p-i2 { transform: rotate(87deg)  translateY(-2px); transition-delay: 1.00s; }
+    .p-i3 { transform: rotate(159deg) translateY(-2px); transition-delay: 1.05s; }
+    .p-i4 { transform: rotate(231deg) translateY(-2px); transition-delay: 1.10s; }
+    .p-i5 { transform: rotate(303deg) translateY(-2px); transition-delay: 1.15s; }
+
+    body.not-loaded .petal {
+      opacity: 0;
+      transform: rotate(0deg) scale(0.25);
+    }
+
+    .peony__core {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff4b8 0%, var(--pollen) 65%, #e59315 100%);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.8);
+      z-index: 4;
+      pointer-events: none;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.15s, opacity 0.5s ease 1.15s;
+    }
+
+    body.not-loaded .peony__core {
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    .spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffe694;
+      box-shadow: 0 0 8px rgba(255, 214, 102, 0.9);
+      pointer-events: none;
+      z-index: 11;
+      animation: sparkFloat 3.4s ease-in-out infinite;
+    }
+
+    .spark--1 { top: 66px;  left: 62px;  animation-delay: 0.2s; }
+    .spark--2 { top: 58px;  right: 64px; animation-delay: 0.9s; }
+    .spark--3 { top: 116px; left: 96px;  animation-delay: 1.5s; }
+    .spark--4 { top: 122px; right: 92px; animation-delay: 0.6s; }
+    .spark--5 { top: 44px;  left: 168px; animation-delay: 1.2s; }
+    .spark--6 { top: 150px; left: 168px; animation-delay: 1.8s; }
+
+    body.not-loaded .spark {
+      opacity: 0;
+    }
+
+    /* Not Kartı */
+    .note-card {
+      width: 100%;
+      max-width: 396px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 226, 236, 0.2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 14px 17px;
+      text-align: center;
+      z-index: 20;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.9s ease 1.25s, transform 0.9s ease 1.25s;
+    }
+
+    body.not-loaded .note-card {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .note-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffb8d0;
+      margin-bottom: 4px;
+    }
+
+    #note-text {
+      font-size: clamp(0.92rem, 3.8vw, 1.01rem);
+      line-height: 1.48;
+      color: #fff5f8;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: rgba(255, 215, 228, 0.62);
+    }
+
+    @keyframes bouquetSway {
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes sparkFloat {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.7; }
+      50% { transform: translateY(-7px) scale(1.2); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="not-loaded">
+  <div class="ambient-lights"></div>
+
+  <main class="page">
+    <header class="header">
+      <h1>Sana Bir Buket Şakayık</h1>
+      <p>Aramızdaki mesafeye rağmen kalbim hep yanında.</p>
+    </header>
+
+    <div class="bouquet-stage">
+      <div class="bouquet" id="bouquet">
+        <div class="wrap-back"></div>
+
+        <div class="stems">
+          <div class="stem stem--1"></div>
+          <div class="stem stem--2"></div>
+          <div class="stem stem--3"></div>
+          <div class="stem stem--4"></div>
+          <div class="stem stem--5"></div>
+          <div class="stem stem--6"></div>
+        </div>
+
+        <div class="leaf leaf--l1"></div>
+        <div class="leaf leaf--r1"></div>
+        <div class="leaf leaf--l2"></div>
+        <div class="leaf leaf--r2"></div>
+
+        <div class="spark spark--1"></div>
+        <div class="spark spark--2"></div>
+        <div class="spark spark--3"></div>
+        <div class="spark spark--4"></div>
+        <div class="spark spark--5"></div>
+        <div class="spark spark--6"></div>
+
+        <!-- Şakayıklar JS ile 6 adet oluşturulur -->
+        <div id="peonies-mount"></div>
+
+        <div class="wrap-front"></div>
+        <div class="ribbon">
+          <div class="ribbon__knot"></div>
+          <div class="ribbon__tail-l"></div>
+          <div class="ribbon__tail-r"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="note-card" aria-live="polite">
+      <div class="note-badge" id="note-badge">Şakayık #1</div>
+      <p id="note-text">Aramızda kilometreler olsa da gözlerimi kapattığımda ilk aklıma gelen hep senin gülüşün oluyor.</p>
+      <div class="hint">6 şakayığın istediğine dokunup notunu okuyabilirsin</div>
+    </section>
+  </main>
+
+  <script>
+    const FLOWERS_INFO = [
+      {
+        num: 1,
+        cls: 'peony--1',
+        note: 'Aramızda kilometreler olsa da gözlerimi kapattığımda ilk aklıma gelen hep senin gülüşün oluyor.'
+      },
+      {
+        num: 2,
+        cls: 'peony--2',
+        note: 'İki kez yan yana gelebildik ama o iki buluşmanın sıcaklığı hâlâ içimde, sanki dün yaşanmış gibi.'
+      },
+      {
+        num: 3,
+        cls: 'peony--3',
+        note: 'Sana ilk sarıldığım anı ve vedalaşırken içimde kalan o tatlı sızıyı hiç unutmayacağım.'
+      },
+      {
+        num: 4,
+        cls: 'peony--4',
+        note: 'Uzaklık bazen zorluyor evet; ama senin sesini duyduğum an bütün mesafeler anlamını yitiriyor.'
+      },
+      {
+        num: 5,
+        cls: 'peony--5',
+        note: 'Henüz sayılı buluşmamız oldu ama sana duyduğum sevgi, yıllardır tanıdığım bir liman gibi derin.'
+      },
+      {
+        num: 6,
+        cls: 'peony--6',
+        note: 'Bu şakayıklar solmayacak; tıpkı bir sonraki buluşmamıza kadar büyüyecek olan hasretim ve sevgim gibi.'
+      }
+    ];
+
+    const mount = document.getElementById('peonies-mount');
+    const noteBadge = document.getElementById('note-badge');
+    const noteText = document.getElementById('note-text');
+
+    function buildPeonyHTML(item) {
+      return `
+        <div class="peony ${item.cls}" data-num="${item.num}" role="button" tabindex="0" aria-label="Şakayık ${item.num}">
+          <div class="peony__halo"></div>
+          <div class="petal petal--outer p-o1"></div>
+          <div class="petal petal--outer p-o2"></div>
+          <div class="petal petal--outer p-o3"></div>
+          <div class="petal petal--outer p-o4"></div>
+          <div class="petal petal--outer p-o5"></div>
+          <div class="petal petal--outer p-o6"></div>
+
+          <div class="petal petal--mid p-m1"></div>
+          <div class="petal petal--mid p-m2"></div>
+          <div class="petal petal--mid p-m3"></div>
+          <div class="petal petal--mid p-m4"></div>
+          <div class="petal petal--mid p-m5"></div>
+          <div class="petal petal--mid p-m6"></div>
+
+          <div class="petal petal--inner p-i1"></div>
+          <div class="petal petal--inner p-i2"></div>
+          <div class="petal petal--inner p-i3"></div>
+          <div class="petal petal--inner p-i4"></div>
+          <div class="petal petal--inner p-i5"></div>
+
+          <div class="peony__core"></div>
+        </div>
+      `;
+    }
+
+    mount.innerHTML = FLOWERS_INFO.map(buildPeonyHTML).join('');
+
+    const peonyEls = document.querySelectorAll('.peony');
+
+    function selectFlower(el) {
+      const num = Number(el.getAttribute('data-num'));
+      const data = FLOWERS_INFO.find((f) => f.num === num);
+      if (!data) return;
+
+      peonyEls.forEach((p) => p.classList.remove('active'));
+      el.classList.add('active');
+
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+
+      noteBadge.textContent = `Şakayık #${data.num}`;
+      noteText.textContent = data.note;
+    }
+
+    peonyEls.forEach((el) => {
+      el.addEventListener('click', () => selectFlower(el));
+    });
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.body.classList.remove('not-loaded');
+        if (peonyEls[0]) peonyEls[0].classList.add('active');
+      }, 180);
+    });
+  </script>
+</body>
+</html>
